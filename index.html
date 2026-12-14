@@ -44,6 +44,7 @@
     .tool-header,
     .floating-tool-header,
     .timer-display,
+    .yt-hud-timer,
     .clock-display,
     .tab-pill,
     .settings-tab-btn {
@@ -155,7 +156,7 @@
       gap: 14px;
     }
 
-    /* --- Full-Screen Mode (Hides Header, Top Bar, Sidebar, and Stage Toolbar) --- */
+    /* --- Full-Screen Mode --- */
     body.theater-fullscreen .top-stripe,
     body.theater-fullscreen header,
     body.theater-fullscreen .sidebar,
@@ -388,6 +389,95 @@
     .btn-row .btn {
       flex: 1;
       justify-content: center;
+    }
+
+    /* YouTube + Timer + Music Tool Styles */
+    .yt-player-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f172a;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .yt-player-shell iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .yt-empty-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      gap: 4px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+
+    .yt-hud-timer {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #fff;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: var(--radius-pill);
+      padding: 4px 12px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      z-index: 6;
+      pointer-events: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .yt-hud-timer.finished {
+      background: rgba(220, 38, 38, 0.94);
+      animation: pulseAlert 1s infinite;
+    }
+
+    .yt-section-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .yt-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .yt-saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.8rem;
     }
 
     /* Bookmarks List */
@@ -1171,8 +1261,8 @@
 
     .floating-tool-window {
       position: absolute;
-      width: 290px;
-      min-width: 220px;
+      width: 300px;
+      min-width: 240px;
       max-width: 92vw;
       max-height: 88%;
       background: rgba(255, 255, 255, 0.98);
@@ -1185,6 +1275,10 @@
       pointer-events: auto;
       overflow: hidden;
       resize: both;
+    }
+
+    .floating-tool-window.wide-overlay {
+      width: 420px;
     }
 
     .floating-tool-header {
@@ -1594,7 +1688,7 @@
   <header>
     <div class="brand">
       <h1 id="headerTitle">Classroom Home Base</h1>
-      <p id="headerSubtitle">Tools &amp; Apps · drag tools or tabs to reorder, or click "Overlay" to float on stage</p>
+      <p id="headerSubtitle">Tools & Apps · drag tools or tabs to reorder, or click "Overlay" to float on stage</p>
     </div>
     <div class="header-actions">
       <button type="button" class="btn" id="clearOverlaysBtn" style="display:none;">Close Overlays (<span id="overlayCountBadge">0</span>)</button>
@@ -1606,6 +1700,18 @@
   <div class="workspace">
     <!-- Left Sidebar (Tools can be dragged to rearrange) -->
     <aside class="sidebar" id="sidebar">
+
+      <!-- YouTube + Timer + Music -->
+      <div class="tool-card open" data-tool="youtubeTimer">
+        <div class="tool-header bg-pink" onclick="toggleTool(this)">
+          <span class="title"><span class="drag-grip" title="Drag to reorder">⋮⋮</span>YouTube + Timer</span>
+          <div class="header-controls">
+            <button type="button" class="overlay-toggle-btn" data-overlay-btn="youtubeTimer">Overlay</button>
+            <span>▾</span>
+          </div>
+        </div>
+        <div class="tool-body" id="slot-youtubeTimer"></div>
+      </div>
 
       <!-- Bookmarks -->
       <div class="tool-card open" data-tool="bookmarks">
@@ -1634,7 +1740,7 @@
       <!-- Groups & Partners -->
       <div class="tool-card open" data-tool="groups">
         <div class="tool-header bg-green" onclick="toggleTool(this)">
-          <span class="title"><span class="drag-grip" title="Drag to reorder">⋮⋮</span>Groups &amp; Partners</span>
+          <span class="title"><span class="drag-grip" title="Drag to reorder">⋮⋮</span>Groups & Partners</span>
           <div class="header-controls">
             <button type="button" class="overlay-toggle-btn" data-overlay-btn="groups">Overlay</button>
             <span>▾</span>
@@ -1682,7 +1788,7 @@
       <!-- Dice & Spinner -->
       <div class="tool-card" data-tool="diceSpinner">
         <div class="tool-header bg-purple" onclick="toggleTool(this)">
-          <span class="title"><span class="drag-grip" title="Drag to reorder">⋮⋮</span>Dice &amp; Spinner</span>
+          <span class="title"><span class="drag-grip" title="Drag to reorder">⋮⋮</span>Dice & Spinner</span>
           <div class="header-controls">
             <button type="button" class="overlay-toggle-btn" data-overlay-btn="diceSpinner">Overlay</button>
             <span>▾</span>
@@ -1787,6 +1893,109 @@
 
   <!-- Hidden Tool Templates Pool -->
   <div id="toolTemplatesPool" style="display:none;">
+    <!-- YouTube + Timer + Music Content -->
+    <div id="content-youtubeTimer" style="display:flex; flex-direction:column; gap:10px;">
+      <!-- Video Viewport with Live Countdown HUD -->
+      <div class="yt-player-shell">
+        <div class="yt-hud-timer" id="ytHudTimer" style="display:none;">05:00</div>
+        <div class="yt-empty-placeholder" id="ytEmptyPlaceholder">
+          <strong>YouTube Video Overlay</strong>
+          <span>Paste any YouTube link below or pick a saved video</span>
+        </div>
+        <iframe
+          id="ytVideoFrame"
+          src=""
+          style="display:none;"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+      </div>
+
+      <!-- Video URL & Options -->
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <div class="btn-row">
+          <input type="text" id="ytUrlInput" placeholder="Paste YouTube video link..." />
+          <button type="button" class="btn btn-primary" style="flex:0 0 auto;" onclick="loadYoutubeVideoFromInput()">Load</button>
+        </div>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+          <label class="supply-item" style="font-size:0.76rem;">
+            <input type="checkbox" id="ytMuteVideoCheck" onchange="reloadCurrentYoutubeVideo()" /> Mute video (great for music)
+          </label>
+          <button type="button" class="btn btn-sm" onclick="openModal('ytFavoritesModal')">Saved Videos</button>
+        </div>
+      </div>
+
+      <!-- Overlay Countdown Timer -->
+      <div class="yt-section-box">
+        <div class="yt-section-title">
+          <span>Overlay Countdown</span>
+          <label class="supply-item" style="font-size:0.72rem; text-transform:none; letter-spacing:0;">
+            <input type="checkbox" id="ytShowHudCheck" checked onchange="toggleYtHudVisibility()" /> Show on video
+          </label>
+        </div>
+        <div class="timer-presets-grid">
+          <button type="button" class="preset-chip" onclick="setYtTimerSeconds(60)">1m</button>
+          <button type="button" class="preset-chip" onclick="setYtTimerSeconds(120)">2m</button>
+          <button type="button" class="preset-chip" onclick="setYtTimerSeconds(300)">5m</button>
+          <button type="button" class="preset-chip" onclick="setYtTimerSeconds(600)">10m</button>
+          <button type="button" class="preset-chip" onclick="setYtTimerSeconds(900)">15m</button>
+        </div>
+        <div class="timer-custom-inputs">
+          <input type="number" id="ytMinInput" min="0" max="180" placeholder="Min" />
+          <span style="font-weight:700;">:</span>
+          <input type="number" id="ytSecInput" min="0" max="59" placeholder="Sec" />
+          <button type="button" class="btn btn-sm" onclick="applyYtCustomTimer()">Set</button>
+          <span id="ytTimerInlineReadout" style="font-family:var(--font-heading); font-weight:600; font-size:1rem; margin-left:auto;">05:00</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-primary" onclick="startYtTimer()">Start</button>
+          <button type="button" class="btn btn-sm" onclick="pauseYtTimer()">Pause</button>
+          <button type="button" class="btn btn-sm" onclick="resetYtTimer()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Background Classroom Music -->
+      <div class="yt-section-box">
+        <div class="yt-section-title">
+          <span>Background Music</span>
+          <span id="ytMusicStatusBadge" style="color:var(--teal-primary); font-size:0.7rem;">Off</span>
+        </div>
+        <select id="ytMusicModeSelect" onchange="changeYtMusicMode()">
+          <option value="none">No Background Music</option>
+          <option value="synth_lofi">Built-In: Warm Lo-Fi Chords</option>
+          <option value="synth_musicbox">Built-In: Gentle Music Box</option>
+          <option value="synth_nature">Built-In: Soft Ocean Breeze</option>
+          <option value="yt_audio">YouTube Music / Audio Link</option>
+        </select>
+
+        <!-- Built-in Synth Music Controls -->
+        <div id="ytSynthMusicControls" style="display:none; flex-direction:column; gap:6px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:0.74rem; font-weight:700; color:var(--text-muted);">Vol</span>
+            <input type="range" id="ytSynthVolumeSlider" min="5" max="100" value="35" oninput="updateSynthMusicVolume(this.value)" />
+            <button type="button" class="btn btn-sm btn-primary" id="ytSynthToggleBtn" onclick="toggleSynthMusic()">Play</button>
+          </div>
+        </div>
+
+        <!-- Second YouTube Audio Track Controls -->
+        <div id="ytAudioLinkControls" style="display:none; flex-direction:column; gap:6px;">
+          <div class="btn-row">
+            <input type="text" id="ytAudioUrlInput" placeholder="Paste YouTube music/playlist link..." />
+            <button type="button" class="btn btn-sm btn-primary" style="flex:0 0 auto;" onclick="loadYoutubeAudioTrack()">Play</button>
+            <button type="button" class="btn btn-sm" style="flex:0 0 auto;" onclick="stopYoutubeAudioTrack()">Stop</button>
+          </div>
+          <div style="border-radius:8px; overflow:hidden; height:64px; background:#0f172a; display:none;" id="ytAudioMiniShell">
+            <iframe
+              id="ytAudioFrame"
+              src=""
+              style="width:100%; height:64px; border:none;"
+              allow="autoplay; encrypted-media"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Bookmarks Content -->
     <div id="content-bookmarks" style="display:flex; flex-direction:column; gap:10px;">
       <div class="bookmark-list" id="bookmarkList"></div>
@@ -2015,6 +2224,30 @@
   <!-- Datalist for Existing Folder Suggestions -->
   <datalist id="folderSuggestions"></datalist>
 
+  <!-- Modal: Saved YouTube Videos -->
+  <div class="modal-backdrop" id="ytFavoritesModal">
+    <div class="modal">
+      <h2>Saved YouTube Videos & Music</h2>
+      <p style="font-size:0.8rem; color:var(--text-muted);">Save your go-to classroom brain breaks, ambient videos, or instrumental music links for one-click loading:</p>
+      <div id="ytFavoritesList" style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;"></div>
+      <div style="border-top:1px solid var(--border-light); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+        <label>Save New YouTube Link</label>
+        <input type="text" id="ytFavTitleInput" placeholder="Label (e.g., Cozy Fireplace, Clean Up Song)" />
+        <input type="text" id="ytFavUrlInput" placeholder="https://www.youtube.com/watch?v=..." />
+        <div class="btn-row">
+          <select id="ytFavTargetSelect">
+            <option value="video">Save as Main Video</option>
+            <option value="audio">Save as Background Music Track</option>
+          </select>
+          <button type="button" class="btn btn-primary" style="flex:0 0 auto;" onclick="addYoutubeFavorite()">+ Save Link</button>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('ytFavoritesModal')">Done</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Add Presentation Tab -->
   <div class="modal-backdrop" id="addTabModal">
     <div class="modal">
@@ -2081,7 +2314,12 @@
     <div class="modal">
       <h2>Customize Custom Die Faces</h2>
       <p style="font-size:0.8rem; color:var(--text-muted);">Enter one face value per line (numbers, words, fractions, or symbols). Selecting <strong>Custom Faces</strong> in the Dice tool will roll from this list:</p>
-      <textarea id="customDiceTextarea" rows="8" placeholder="1&#10;2&#10;3&#10;4&#10;5&#10;6"></textarea>
+      <textarea id="customDiceTextarea" rows="8" placeholder="1
+2
+3
+4
+5
+6"></textarea>
       <div class="btn-row">
         <button type="button" class="btn" onclick="resetCustomDice()">Reset to 1–6</button>
         <button type="button" class="btn" onclick="closeModal('editDiceModal')">Cancel</button>
@@ -2107,7 +2345,7 @@
   <!-- Modal: Modify & Save Deck of Cards -->
   <div class="modal-backdrop" id="editDeckModal">
     <div class="modal">
-      <h2>Create, Save &amp; Manage Card Decks</h2>
+      <h2>Create, Save & Manage Card Decks</h2>
 
       <div>
         <label>Saved Decks Library</label>
@@ -2163,7 +2401,9 @@
 
           <div>
             <label>Cards in Deck (one card per line)</label>
-            <textarea id="customDeckTextarea" rows="6" placeholder="2 + 2 = ?&#10;3 x 4 = ?&#10;10 - 6 = ?"></textarea>
+            <textarea id="customDeckTextarea" rows="6" placeholder="2 + 2 = ?
+3 x 4 = ?
+10 - 6 = ?"></textarea>
           </div>
         </div>
       </div>
@@ -2172,7 +2412,7 @@
 
       <div class="btn-row" style="margin-top:4px;">
         <button type="button" class="btn" onclick="closeModal('editDeckModal')">Cancel</button>
-        <button type="button" class="btn btn-primary" onclick="applyAndCloseDeckModal()">Use &amp; Shuffle Deck</button>
+        <button type="button" class="btn btn-primary" onclick="applyAndCloseDeckModal()">Use & Shuffle Deck</button>
       </div>
     </div>
   </div>
@@ -2186,9 +2426,9 @@
 
       <div class="settings-tabs">
         <button type="button" class="settings-tab-btn active" onclick="switchSettingsTab('rosterPanel', this)">Class Rosters</button>
-        <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('toolsPanel', this)">Tools &amp; Supplies</button>
-        <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('appearancePanel', this)">Display &amp; Theme</button>
-        <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('backupPanel', this)">Backup &amp; Reset</button>
+        <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('toolsPanel', this)">Tools & Supplies</button>
+        <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('appearancePanel', this)">Display & Theme</button>
+        <button type="button" class="settings-tab-btn" onclick="switchSettingsTab('backupPanel', this)">Backup & Reset</button>
       </div>
 
       <!-- Tab 1: Class Rosters & Blocks -->
@@ -2214,7 +2454,7 @@
           <textarea id="rosterTextarea" rows="7"></textarea>
         </div>
 
-        <button type="button" class="btn btn-primary" style="justify-content:center;" onclick="saveRoster()">Save &amp; Use This Class</button>
+        <button type="button" class="btn btn-primary" style="justify-content:center;" onclick="saveRoster()">Save & Use This Class</button>
       </div>
 
       <!-- Tab 2: Tools & Supplies -->
@@ -2247,10 +2487,10 @@
         <div>
           <label>Accent Theme</label>
           <select id="settingTheme" onchange="saveAppearance()">
-            <option value="pastel">Pastel Rainbow &amp; Sage Teal (Default)</option>
-            <option value="ocean">Ocean Breeze (Blue &amp; Slate)</option>
-            <option value="warm">Warm Classroom (Amber &amp; Terracotta)</option>
-            <option value="botanical">Botanical Garden (Forest &amp; Mint)</option>
+            <option value="pastel">Pastel Rainbow & Sage Teal (Default)</option>
+            <option value="ocean">Ocean Breeze (Blue & Slate)</option>
+            <option value="warm">Warm Classroom (Amber & Terracotta)</option>
+            <option value="botanical">Botanical Garden (Forest & Mint)</option>
           </select>
         </div>
       </div>
@@ -2259,7 +2499,7 @@
       <div class="settings-panel" id="backupPanel">
         <div class="backup-card">
           <h3>Export Setup File</h3>
-          <p>Download a <code>.json</code> backup file containing all your presentation tabs, folders, bookmarks, timer presets, saved card decks, custom dice, tool order, overlays, rosters, and settings.</p>
+          <p>Download a <code>.json</code> backup file containing all your presentation tabs, folders, bookmarks, timer presets, saved card decks, YouTube links, custom dice, tool order, overlays, rosters, and settings.</p>
           <div>
             <button type="button" class="btn btn-primary" onclick="exportBackup()">Download Backup File</button>
           </div>
@@ -2267,7 +2507,7 @@
 
         <div class="backup-card">
           <h3>Import Setup File</h3>
-          <p>Restore your tabs, folders, bookmarks, timer presets, saved card decks, custom dice, tool order, overlays, rosters, and settings from a previously exported <code>.json</code> backup file.</p>
+          <p>Restore your tabs, folders, bookmarks, timer presets, saved card decks, YouTube links, custom dice, tool order, overlays, rosters, and settings from a previously exported <code>.json</code> backup file.</p>
           <div>
             <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" onchange="importBackup(event)" />
             <button type="button" class="btn" onclick="document.getElementById('importFileInput').click()">Choose Backup File to Restore</button>
@@ -2276,7 +2516,7 @@
 
         <div class="backup-card" style="border-color:#fecaca; background:#fef2f2;">
           <h3 style="color:#991b1b;">Reset All Data</h3>
-          <p>Clear all saved tabs, folders, bookmarks, saved card decks, custom presets, tool order, overlays, and rosters to restore default settings.</p>
+          <p>Clear all saved tabs, folders, bookmarks, saved card decks, YouTube links, custom presets, tool order, overlays, and rosters to restore default settings.</p>
           <div>
             <button type="button" class="btn btn-danger" onclick="resetAllData()">Reset Home Base</button>
           </div>
@@ -2305,7 +2545,8 @@
       DICE_SPINNER: "chb_dice_spinner_v1",
       DECK_CONFIG: "chb_deck_config_v1",
       TIMER_CONFIG: "chb_timer_config_v1",
-      OVERLAY_STATE: "chb_overlays_v1"
+      OVERLAY_STATE: "chb_overlays_v1",
+      YT_CONFIG: "chb_youtube_timer_v1"
     };
 
     // --- Color Palette (12 Teacher-Friendly Pastel Shades) ---
@@ -2325,6 +2566,7 @@
     ];
 
     const defaultToolOrder = [
+      "youtubeTimer",
       "bookmarks",
       "randomName",
       "groups",
@@ -2363,6 +2605,7 @@
       theme: "pastel",
       toolOrder: [...defaultToolOrder],
       visibleTools: {
+        youtubeTimer: true,
         bookmarks: true,
         randomName: true,
         groups: true,
@@ -2375,6 +2618,19 @@
         supplies: true,
         clock: true
       }
+    };
+
+    const defaultYoutubeConfig = {
+      lastVideoUrl: "",
+      muteVideo: false,
+      showHud: true,
+      musicMode: "none",
+      synthVolume: 35,
+      lastAudioUrl: "",
+      favorites: [
+        { title: "Relaxing Aquarium Scene", url: "https://www.youtube.com/watch?v=9uIk_91GQYI", target: "video" },
+        { title: "Cozy Crackling Fireplace", url: "https://www.youtube.com/watch?v=L_LUpnjgPso", target: "video" }
+      ]
     };
 
     const defaultDiceSpinner = {
@@ -2421,6 +2677,7 @@
     };
 
     const toolMeta = {
+      youtubeTimer: { label: "YouTube + Timer", bg: "bg-pink", wide: true },
       bookmarks: { label: "Bookmarks", bg: "bg-blue" },
       randomName: { label: "Random Name", bg: "bg-pink" },
       groups: { label: "Groups & Partners", bg: "bg-green" },
@@ -2483,6 +2740,9 @@
     settings.visibleTools = { ...defaultSettings.visibleTools, ...(settings.visibleTools || {}) };
     settings.toolOrder = normalizeToolOrder(settings.toolOrder);
 
+    let ytConfig = { ...structuredClone(defaultYoutubeConfig), ...loadJSON(STORAGE_KEYS.YT_CONFIG, {}) };
+    if (!Array.isArray(ytConfig.favorites)) ytConfig.favorites = structuredClone(defaultYoutubeConfig.favorites);
+
     let diceSpinner = { ...structuredClone(defaultDiceSpinner), ...loadJSON(STORAGE_KEYS.DICE_SPINNER, {}) };
     let deckConfig = { ...structuredClone(defaultDeckConfig), ...loadJSON(STORAGE_KEYS.DECK_CONFIG, {}) };
 
@@ -2544,6 +2804,7 @@
         localStorage.setItem(STORAGE_KEYS.DECK_CONFIG, JSON.stringify(deckConfig));
         localStorage.setItem(STORAGE_KEYS.TIMER_CONFIG, JSON.stringify(timerConfig));
         localStorage.setItem(STORAGE_KEYS.OVERLAY_STATE, JSON.stringify(activeOverlays));
+        localStorage.setItem(STORAGE_KEYS.YT_CONFIG, JSON.stringify(ytConfig));
       } catch (e) {
         console.warn("Unable to save to localStorage:", e);
       }
@@ -2589,6 +2850,7 @@
       document.getElementById("timerChimeToggle").checked = timerConfig.chimeEnabled;
       document.getElementById("timerChimeSound").value = timerConfig.chimeSound || "bell";
 
+      initYoutubeToolUI();
       initSidebarDragAndDrop();
       applySidebarOrder();
       mountAllTools();
@@ -2605,6 +2867,394 @@
       renderActiveDeckQuickSelect();
       shuffleDeck(true);
       startLiveClock();
+    }
+
+    // --- YouTube + Timer + Music Tool ---
+    let ytTimerLastSetSeconds = 300;
+    let ytTimerSeconds = 300;
+    let ytTimerInterval = null;
+    let synthMusicInterval = null;
+    let synthMusicCtx = null;
+    let synthStep = 0;
+
+    function parseYoutubeEmbedUrl(rawUrl, options = {}) {
+      const trimmed = (rawUrl || "").trim();
+      if (!trimmed) return "";
+
+      let videoId = "";
+      let listId = "";
+
+      try {
+        const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+        const parsed = new URL(withProto);
+        listId = parsed.searchParams.get("list") || "";
+
+        if (parsed.hostname.includes("youtu.be")) {
+          videoId = parsed.pathname.replace(/^\//, "").split("/")[0];
+        } else if (parsed.pathname.startsWith("/shorts/")) {
+          videoId = parsed.pathname.split("/shorts/")[1].split("/")[0];
+        } else if (parsed.pathname.startsWith("/embed/")) {
+          videoId = parsed.pathname.split("/embed/")[1].split("/")[0];
+        } else {
+          videoId = parsed.searchParams.get("v") || "";
+        }
+      } catch {
+        const idMatch = trimmed.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+        if (idMatch) videoId = idMatch[1];
+      }
+
+      const params = new URLSearchParams({
+        rel: "0",
+        modestbranding: "1",
+        playsinline: "1"
+      });
+      if (options.autoplay) params.set("autoplay", "1");
+      if (options.mute) params.set("mute", "1");
+      if (options.loop && videoId) {
+        params.set("loop", "1");
+        params.set("playlist", videoId);
+      }
+
+      if (videoId) {
+        return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
+      }
+      if (listId) {
+        params.set("list", listId);
+        return `https://www.youtube-nocookie.com/embed/videoseries?${params.toString()}`;
+      }
+      return "";
+    }
+
+    function initYoutubeToolUI() {
+      document.getElementById("ytUrlInput").value = ytConfig.lastVideoUrl || "";
+      document.getElementById("ytMuteVideoCheck").checked = Boolean(ytConfig.muteVideo);
+      document.getElementById("ytShowHudCheck").checked = ytConfig.showHud !== false;
+      document.getElementById("ytMusicModeSelect").value = ytConfig.musicMode || "none";
+      document.getElementById("ytSynthVolumeSlider").value = String(ytConfig.synthVolume ?? 35);
+      document.getElementById("ytAudioUrlInput").value = ytConfig.lastAudioUrl || "";
+
+      if (ytConfig.lastVideoUrl) {
+        const embed = parseYoutubeEmbedUrl(ytConfig.lastVideoUrl, {
+          autoplay: false,
+          mute: ytConfig.muteVideo
+        });
+        if (embed) {
+          const frame = document.getElementById("ytVideoFrame");
+          frame.src = embed;
+          frame.style.display = "block";
+          document.getElementById("ytEmptyPlaceholder").style.display = "none";
+        }
+      }
+
+      updateYtTimerDisplay();
+      toggleYtHudVisibility();
+      changeYtMusicMode(true);
+    }
+
+    function loadYoutubeVideoFromInput() {
+      const raw = document.getElementById("ytUrlInput").value.trim();
+      const mute = document.getElementById("ytMuteVideoCheck").checked;
+      const embed = parseYoutubeEmbedUrl(raw, { autoplay: true, mute });
+      if (!embed) {
+        alert("Please paste a valid YouTube video or playlist link.");
+        return;
+      }
+      ytConfig.lastVideoUrl = raw;
+      ytConfig.muteVideo = mute;
+      saveState();
+
+      const frame = document.getElementById("ytVideoFrame");
+      frame.src = embed;
+      frame.style.display = "block";
+      document.getElementById("ytEmptyPlaceholder").style.display = "none";
+      toggleYtHudVisibility();
+    }
+
+    function reloadCurrentYoutubeVideo() {
+      ytConfig.muteVideo = document.getElementById("ytMuteVideoCheck").checked;
+      saveState();
+      if (ytConfig.lastVideoUrl) {
+        const embed = parseYoutubeEmbedUrl(ytConfig.lastVideoUrl, {
+          autoplay: true,
+          mute: ytConfig.muteVideo
+        });
+        if (embed) {
+          document.getElementById("ytVideoFrame").src = embed;
+        }
+      }
+    }
+
+    function toggleYtHudVisibility() {
+      const show = document.getElementById("ytShowHudCheck").checked;
+      ytConfig.showHud = show;
+      saveState();
+      const hud = document.getElementById("ytHudTimer");
+      if (hud) hud.style.display = show ? "block" : "none";
+    }
+
+    function updateYtTimerDisplay() {
+      const mins = String(Math.floor(ytTimerSeconds / 60)).padStart(2, "0");
+      const secs = String(ytTimerSeconds % 60).padStart(2, "0");
+      const formatted = `${mins}:${secs}`;
+
+      const hud = document.getElementById("ytHudTimer");
+      const readout = document.getElementById("ytTimerInlineReadout");
+      if (hud) {
+        hud.textContent = formatted;
+        if (ytTimerSeconds > 0) hud.classList.remove("finished");
+      }
+      if (readout) readout.textContent = formatted;
+    }
+
+    function setYtTimerSeconds(totalSecs) {
+      pauseYtTimer();
+      ytTimerLastSetSeconds = Math.max(1, totalSecs);
+      ytTimerSeconds = ytTimerLastSetSeconds;
+      updateYtTimerDisplay();
+    }
+
+    function applyYtCustomTimer() {
+      const m = parseInt(document.getElementById("ytMinInput").value || "0", 10);
+      const s = parseInt(document.getElementById("ytSecInput").value || "0", 10);
+      const total = Math.max(0, m * 60 + s);
+      if (total > 0) {
+        setYtTimerSeconds(total);
+        document.getElementById("ytMinInput").value = "";
+        document.getElementById("ytSecInput").value = "";
+      }
+    }
+
+    function startYtTimer() {
+      if (ytTimerInterval) return;
+      if (ytTimerSeconds === 0) {
+        ytTimerSeconds = ytTimerLastSetSeconds;
+        updateYtTimerDisplay();
+      }
+      const hud = document.getElementById("ytHudTimer");
+      if (hud) hud.classList.remove("finished");
+
+      ytTimerInterval = setInterval(() => {
+        if (ytTimerSeconds > 0) {
+          ytTimerSeconds--;
+          updateYtTimerDisplay();
+          if (ytTimerSeconds === 0) {
+            pauseYtTimer();
+            if (hud) hud.classList.add("finished");
+            playTimerChime();
+          }
+        } else {
+          pauseYtTimer();
+        }
+      }, 1000);
+    }
+
+    function pauseYtTimer() {
+      clearInterval(ytTimerInterval);
+      ytTimerInterval = null;
+    }
+
+    function resetYtTimer() {
+      setYtTimerSeconds(ytTimerLastSetSeconds);
+    }
+
+    // Background Music Engine (Built-In Gentle Synth + Optional YouTube Audio Track)
+    function changeYtMusicMode(silent = false) {
+      const mode = document.getElementById("ytMusicModeSelect").value;
+      ytConfig.musicMode = mode;
+      if (!silent) saveState();
+
+      const synthBox = document.getElementById("ytSynthMusicControls");
+      const ytAudioBox = document.getElementById("ytAudioLinkControls");
+      const badge = document.getElementById("ytMusicStatusBadge");
+
+      synthBox.style.display = mode.startsWith("synth_") ? "flex" : "none";
+      ytAudioBox.style.display = mode === "yt_audio" ? "flex" : "none";
+
+      if (!mode.startsWith("synth_")) {
+        stopSynthMusic();
+      }
+      if (mode !== "yt_audio") {
+        stopYoutubeAudioTrack(true);
+      }
+
+      if (mode === "none") {
+        badge.textContent = "Off";
+      } else if (mode.startsWith("synth_")) {
+        badge.textContent = synthMusicInterval ? "Playing" : "Ready";
+      } else if (mode === "yt_audio") {
+        badge.textContent = document.getElementById("ytAudioFrame").src ? "Playing" : "Ready";
+      }
+    }
+
+    function updateSynthMusicVolume(val) {
+      ytConfig.synthVolume = parseInt(val, 10);
+      saveState();
+    }
+
+    function toggleSynthMusic() {
+      if (synthMusicInterval) {
+        stopSynthMusic();
+      } else {
+        startSynthMusic();
+      }
+    }
+
+    function startSynthMusic() {
+      stopSynthMusic();
+      const mode = document.getElementById("ytMusicModeSelect").value;
+      if (!mode.startsWith("synth_")) return;
+
+      synthMusicCtx = new (window.AudioContext || window.webkitAudioContext)();
+      synthStep = 0;
+
+      const chordProgressions = {
+        synth_lofi: [
+          [261.63, 329.63, 392.00, 493.88], // Cmaj7
+          [220.00, 261.63, 329.63, 392.00], // Am7
+          [174.61, 220.00, 261.63, 329.63], // Fmaj7
+          [196.00, 246.94, 293.66, 349.23]  // G7
+        ],
+        synth_musicbox: [
+          [523.25, 659.25],
+          [587.33, 783.99],
+          [659.25, 880.00],
+          [587.33, 783.99]
+        ],
+        synth_nature: [
+          [196.00, 293.66, 392.00],
+          [220.00, 329.63, 440.00],
+          [174.61, 261.63, 349.23],
+          [196.00, 293.66, 392.00]
+        ]
+      };
+
+      const playStep = () => {
+        if (!synthMusicCtx) return;
+        const vol = Math.max(0.02, (ytConfig.synthVolume || 35) / 100 * 0.14);
+        const seq = chordProgressions[mode] || chordProgressions.synth_lofi;
+        const notes = seq[synthStep % seq.length];
+        synthStep++;
+
+        notes.forEach((freq, idx) => {
+          const osc = synthMusicCtx.createOscillator();
+          const gain = synthMusicCtx.createGain();
+          osc.type = mode === "synth_musicbox" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq, synthMusicCtx.currentTime + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, synthMusicCtx.currentTime + idx * 0.08);
+          gain.gain.linearRampToValueAtTime(vol / notes.length, synthMusicCtx.currentTime + idx * 0.08 + 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.0008, synthMusicCtx.currentTime + idx * 0.08 + 2.3);
+          osc.connect(gain);
+          gain.connect(synthMusicCtx.destination);
+          osc.start(synthMusicCtx.currentTime + idx * 0.08);
+          osc.stop(synthMusicCtx.currentTime + idx * 0.08 + 2.35);
+        });
+      };
+
+      playStep();
+      synthMusicInterval = setInterval(playStep, 2400);
+      document.getElementById("ytSynthToggleBtn").textContent = "Pause";
+      document.getElementById("ytMusicStatusBadge").textContent = "Playing";
+    }
+
+    function stopSynthMusic() {
+      if (synthMusicInterval) {
+        clearInterval(synthMusicInterval);
+        synthMusicInterval = null;
+      }
+      if (synthMusicCtx) {
+        synthMusicCtx.close().catch(() => {});
+        synthMusicCtx = null;
+      }
+      const btn = document.getElementById("ytSynthToggleBtn");
+      if (btn) btn.textContent = "Play";
+      const badge = document.getElementById("ytMusicStatusBadge");
+      if (badge && document.getElementById("ytMusicModeSelect").value.startsWith("synth_")) {
+        badge.textContent = "Paused";
+      }
+    }
+
+    function loadYoutubeAudioTrack() {
+      const raw = document.getElementById("ytAudioUrlInput").value.trim();
+      const embed = parseYoutubeEmbedUrl(raw, { autoplay: true, mute: false, loop: true });
+      if (!embed) {
+        alert("Please paste a valid YouTube music video or playlist link.");
+        return;
+      }
+      ytConfig.lastAudioUrl = raw;
+      saveState();
+
+      const shell = document.getElementById("ytAudioMiniShell");
+      const frame = document.getElementById("ytAudioFrame");
+      frame.src = embed;
+      shell.style.display = "block";
+      document.getElementById("ytMusicStatusBadge").textContent = "Playing";
+    }
+
+    function stopYoutubeAudioTrack(keepMode = false) {
+      const shell = document.getElementById("ytAudioMiniShell");
+      const frame = document.getElementById("ytAudioFrame");
+      if (frame) frame.src = "";
+      if (shell) shell.style.display = "none";
+      if (!keepMode) {
+        document.getElementById("ytMusicStatusBadge").textContent = "Stopped";
+      }
+    }
+
+    function renderYoutubeFavoritesList() {
+      const list = document.getElementById("ytFavoritesList");
+      if (!list) return;
+      if (!ytConfig.favorites || ytConfig.favorites.length === 0) {
+        list.innerHTML = `<div class="tool-hint">No saved YouTube links yet. Add one below!</div>`;
+        return;
+      }
+      list.innerHTML = ytConfig.favorites.map((item, idx) => `
+        <div class="yt-saved-item">
+          <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            <strong>${item.title.replace(/</g, "<")}</strong>
+            <span class="deck-type-badge">${item.target === "audio" ? "Music" : "Video"}</span>
+          </div>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button type="button" class="btn btn-sm btn-primary" onclick="useYoutubeFavorite(${idx})">Load</button>
+            <button type="button" class="icon-btn btn-danger" onclick="removeYoutubeFavorite(${idx})">x</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addYoutubeFavorite() {
+      const title = document.getElementById("ytFavTitleInput").value.trim();
+      const url = document.getElementById("ytFavUrlInput").value.trim();
+      const target = document.getElementById("ytFavTargetSelect").value;
+      if (!title || !url || !parseYoutubeEmbedUrl(url)) {
+        alert("Enter a title and a valid YouTube link.");
+        return;
+      }
+      ytConfig.favorites.push({ title, url, target });
+      document.getElementById("ytFavTitleInput").value = "";
+      document.getElementById("ytFavUrlInput").value = "";
+      saveState();
+      renderYoutubeFavoritesList();
+    }
+
+    function useYoutubeFavorite(idx) {
+      const fav = ytConfig.favorites[idx];
+      if (!fav) return;
+      if (fav.target === "audio") {
+        document.getElementById("ytMusicModeSelect").value = "yt_audio";
+        changeYtMusicMode();
+        document.getElementById("ytAudioUrlInput").value = fav.url;
+        loadYoutubeAudioTrack();
+      } else {
+        document.getElementById("ytUrlInput").value = fav.url;
+        loadYoutubeVideoFromInput();
+      }
+      closeModal("ytFavoritesModal");
+    }
+
+    function removeYoutubeFavorite(idx) {
+      ytConfig.favorites.splice(idx, 1);
+      saveState();
+      renderYoutubeFavoritesList();
     }
 
     // --- Rearrangeable Sidebar Tools (Drag & Drop + Settings Controls) ---
@@ -2700,7 +3350,7 @@
       renderToolOrderList();
     }
 
-    // --- Full Screen (Hides Header, Top Stripe, Sidebar, and Stage Toolbar) ---
+    // --- Full Screen ---
     function getFullscreenElement() {
       return document.fullscreenElement ||
              document.webkitFullscreenElement ||
@@ -2799,7 +3449,7 @@
           if (pos.z && pos.z > topZIndex) topZIndex = pos.z;
 
           const win = document.createElement("div");
-          win.className = "floating-tool-window";
+          win.className = "floating-tool-window" + (toolMeta[key].wide ? " wide-overlay" : "");
           win.id = `overlay-win-${key}`;
           win.style.left = `${Number(pos.x) || 24}px`;
           win.style.top = `${Number(pos.y) || 24}px`;
@@ -3523,9 +4173,9 @@
       const options = [`<option value="standard_full">Standard Playing Cards (Default)</option>`];
       deckConfig.savedDecks.forEach(deck => {
         const label = deck.type === "custom"
-          ? `${deck.name.replace(/</g, "&lt;")} (${deck.cards.length} cards)`
-          : `${deck.name.replace(/</g, "&lt;")} (Standard Preset)`;
-        options.push(`<option value="${deck.id.replace(/"/g, '&quot;')}">${label}</option>`);
+          ? `${deck.name.replace(/</g, "<")} (${deck.cards.length} cards)`
+          : `${deck.name.replace(/</g, "<")} (Standard Preset)`;
+        options.push(`<option value="${deck.id.replace(/"/g, '"')}">${label}</option>`);
       });
 
       sel.innerHTML = options.join("");
@@ -3629,8 +4279,8 @@
         return `
           <div class="playing-card custom-card">
             <div class="playing-card-inner">
-              <span class="custom-card-badge">${(card.deckName || "Prompt").replace(/</g, "&lt;")}</span>
-              <div class="custom-card-text">${card.text.replace(/</g, "&lt;")}</div>
+              <span class="custom-card-badge">${(card.deckName || "Prompt").replace(/</g, "<")}</span>
+              <div class="custom-card-text">${card.text.replace(/</g, "<")}</div>
               <span class="custom-card-badge">Card</span>
             </div>
           </div>
@@ -3711,7 +4361,7 @@
         return `
           <div class="saved-deck-item ${isActive ? "active-deck" : ""}">
             <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-              <strong>${deck.name.replace(/</g, "&lt;")}</strong>
+              <strong>${deck.name.replace(/</g, "<")}</strong>
               <span class="deck-type-badge">${badgeText}</span>
             </div>
             <div style="display:flex; gap:4px; flex-shrink:0;">
@@ -4034,7 +4684,7 @@
       const names = Object.keys(rosters);
       const setSel = document.getElementById("settingsClassSelect");
       if (setSel) {
-        setSel.innerHTML = names.map(name => `<option value="${name.replace(/"/g, '&quot;')}">${name}</option>`).join("");
+        setSel.innerHTML = names.map(name => `<option value="${name.replace(/"/g, '"')}">${name}</option>`).join("");
         setSel.value = currentClass;
       }
       const delBtn = document.getElementById("deleteClassBtn");
@@ -4133,8 +4783,8 @@
         if (editingBookmarkIndex === idx) {
           return `
             <div class="bookmark-edit-card">
-              <input type="text" id="editBmTitle-${idx}" value="${bm.title.replace(/"/g, '&quot;')}" placeholder="Bookmark title" />
-              <input type="text" id="editBmUrl-${idx}" value="${bm.url.replace(/"/g, '&quot;')}" placeholder="https://..." />
+              <input type="text" id="editBmTitle-${idx}" value="${bm.title.replace(/"/g, '"')}" placeholder="Bookmark title" />
+              <input type="text" id="editBmUrl-${idx}" value="${bm.url.replace(/"/g, '"')}" placeholder="https://..." />
               <div class="color-swatch-row">
                 ${colorPalette.map(c => `
                   <button
@@ -4233,7 +4883,7 @@
     function exportBackup() {
       const backupData = {
         app: "Classroom Home Base",
-        version: 15,
+        version: 16,
         exportedAt: new Date().toISOString(),
         data: {
           rosters,
@@ -4247,7 +4897,8 @@
           diceSpinner,
           deckConfig,
           timerConfig,
-          activeOverlays
+          activeOverlays,
+          ytConfig
         }
       };
 
@@ -4307,6 +4958,9 @@
           if (payload.timerConfig) {
             timerConfig = { ...structuredClone(defaultTimerConfig), ...payload.timerConfig };
           }
+          if (payload.ytConfig) {
+            ytConfig = { ...structuredClone(defaultYoutubeConfig), ...payload.ytConfig };
+          }
           activeOverlays = payload.activeOverlays && typeof payload.activeOverlays === "object"
             ? payload.activeOverlays
             : {};
@@ -4318,6 +4972,7 @@
           updateDrawButtonText();
           document.getElementById("timerChimeToggle").checked = timerConfig.chimeEnabled;
           document.getElementById("timerChimeSound").value = timerConfig.chimeSound || "bell";
+          initYoutubeToolUI();
           applySidebarOrder();
           mountAllTools();
           applySettings();
@@ -4342,7 +4997,7 @@
     }
 
     function resetAllData() {
-      if (!confirm("Reset all presentations, folders, bookmarks, saved card decks, timer presets, custom dice, tool order, overlays, rosters, and settings back to defaults?")) return;
+      if (!confirm("Reset all presentations, folders, bookmarks, saved card decks, YouTube links, timer presets, custom dice, tool order, overlays, rosters, and settings back to defaults?")) return;
       Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
       rosters = structuredClone(defaultRosters);
       currentClass = "My Class";
@@ -4356,6 +5011,7 @@
       diceSpinner = structuredClone(defaultDiceSpinner);
       deckConfig = structuredClone(defaultDeckConfig);
       timerConfig = structuredClone(defaultTimerConfig);
+      ytConfig = structuredClone(defaultYoutubeConfig);
       activeOverlays = {};
 
       saveState();
@@ -4365,6 +5021,7 @@
       updateDrawButtonText();
       document.getElementById("timerChimeToggle").checked = timerConfig.chimeEnabled;
       document.getElementById("timerChimeSound").value = timerConfig.chimeSound;
+      initYoutubeToolUI();
       applySidebarOrder();
       mountAllTools();
       applySettings();
@@ -4520,7 +5177,7 @@
         filterSel.innerHTML = `<option value="ALL">All Presentations (${tabs.length})</option>` +
           folders.map(f => {
             const count = tabs.filter(t => (t.folder || "").trim() === f).length;
-            return `<option value="${f.replace(/"/g, '&quot;')}">${f} (${count})</option>`;
+            return `<option value="${f.replace(/"/g, '"')}">${f} (${count})</option>`;
           }).join("");
         filterSel.value = activeFolderFilter;
       } else {
@@ -4530,7 +5187,7 @@
 
       if (datalist) {
         datalist.innerHTML = folders
-          .map(f => `<option value="${f.replace(/"/g, '&quot;')}">`)
+          .map(f => `<option value="${f.replace(/"/g, '"')}">`)
           .join("");
       }
     }
@@ -4571,13 +5228,7 @@
       const currentActiveTab = tabs[activeTabIndex] || null;
       const [movedTab] = tabs.splice(fromIdx, 1);
 
-      let destinationIdx = tabs.indexOf(
-        tabs.find((_, i) => {
-          // Map original target index after removal
-          return false;
-        })
-      );
-      destinationIdx = fromIdx < targetIdx ? targetIdx - 1 : targetIdx;
+      let destinationIdx = fromIdx < targetIdx ? targetIdx - 1 : targetIdx;
       if (!insertBefore) destinationIdx += 1;
       destinationIdx = Math.max(0, Math.min(tabs.length, destinationIdx));
 
@@ -4613,7 +5264,7 @@
             class="tab-pill ${idx === activeTabIndex ? 'active' : ''}"
             style="background-color: ${tab.color};"
             onclick="selectTab(${idx})"
-            title="${tooltip.replace(/"/g, '&quot;')}"
+            title="${tooltip.replace(/"/g, '"')}"
           ><span class="tab-drag-dots">⋮⋮</span><span>${tab.title}</span></button>
         `;
       }).join("");
@@ -4720,7 +5371,7 @@
         <div class="manage-row">
           <div class="manage-row-top">
             <span class="manage-swatch" style="background:${tab.color};"></span>
-            <input type="text" value="${tab.title.replace(/"/g, '&quot;')}" onchange="renameTab(${idx}, this.value)" placeholder="Tab Title" />
+            <input type="text" value="${tab.title.replace(/"/g, '"')}" onchange="renameTab(${idx}, this.value)" placeholder="Tab Title" />
             <select class="manage-color-select" onchange="recolorTab(${idx}, this.value)" title="Tab Color">
               ${colorPalette.map(opt => `<option value="${opt.value}" ${tab.color === opt.value ? "selected" : ""}>${opt.label}</option>`).join("")}
             </select>
@@ -4732,11 +5383,11 @@
           </div>
           <div class="manage-row-meta">
             <label>Folder (optional):</label>
-            <input type="text" class="manage-folder-input" list="folderSuggestions" value="${(tab.folder || '').replace(/"/g, '&quot;')}" onchange="updateTabFolder(${idx}, this.value)" placeholder="None (leave blank for standalone tab)" />
+            <input type="text" class="manage-folder-input" list="folderSuggestions" value="${(tab.folder || '').replace(/"/g, '"')}" onchange="updateTabFolder(${idx}, this.value)" placeholder="None (leave blank for standalone tab)" />
           </div>
           <div class="manage-url-row">
             <span>URL</span>
-            <input type="text" value="${tab.url.replace(/"/g, '&quot;')}" onchange="updateTabUrl(${idx}, this.value)" placeholder="https://docs.google.com/presentation/d/..." />
+            <input type="text" value="${tab.url.replace(/"/g, '"')}" onchange="updateTabUrl(${idx}, this.value)" placeholder="https://docs.google.com/presentation/d/..." />
           </div>
         </div>
       `).join("");
@@ -4810,6 +5461,8 @@
       if (id === "settingsModal") {
         renderSettingsUI();
         document.getElementById("settingsStatus").className = "status-msg";
+      } else if (id === "ytFavoritesModal") {
+        renderYoutubeFavoritesList();
       } else if (id === "addTabModal") {
         updateFolderDropdownAndSuggestions();
         document.getElementById("newTabFolder").value = activeFolderFilter !== "ALL" ? activeFolderFilter : "";
